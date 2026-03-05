@@ -6,8 +6,6 @@ from app.schemas.post import PostCreate, PostOut
 from app.services import post as post_service
 from app.middleware.auth import get_current_user
 from app.models.user import User
-from app.middleware.auth import get_current_user
-from app.models.user import User
 
 router = APIRouter(prefix="/posts", tags=["posts"])
 
@@ -20,6 +18,16 @@ def create_post(payload: PostCreate, db: Session = Depends(get_db), current_user
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
+@router.get("", response_model=list[PostOut])
+def list_posts(
+    limit: int = 50,
+    offset: int = 0,
+    db: Session = Depends(get_db),
+):
+    try:
+        return post_service.list_posts(db=db, limit=limit, offset=offset)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 @router.get("/{post_id}", response_model=PostOut)
 def get_post(post_id: int, db: Session = Depends(get_db)):

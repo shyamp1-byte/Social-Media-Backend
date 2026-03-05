@@ -3,7 +3,6 @@ from sqlalchemy.orm import Session
 from app.repository import post as post_repo
 from app.models.post import Post
 
-
 def create_post(db: Session, author_id: int, content: str) -> Post:
     content = (content or "").strip()
     if not content:
@@ -13,6 +12,12 @@ def create_post(db: Session, author_id: int, content: str) -> Post:
     # Repository call
     return post_repo.create_post(db=db, author_id=author_id, content=content)
 
+def list_posts(db: Session, limit: int = 50, offset: int = 0):
+    if limit < 1 or limit > 100:
+        raise ValueError("INVALID_LIMIT")
+    if offset < 0:
+        raise ValueError("INVALID_OFFSET")
+    return post_repo.list_posts(db=db, limit=limit, offset=offset)
 
 def get_post(db: Session, post_id: int) -> Post | None:
     return post_repo.get_post_by_id(db=db, post_id=post_id)
